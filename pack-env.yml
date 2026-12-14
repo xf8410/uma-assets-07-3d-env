@@ -1,0 +1,31 @@
+name: pack-env
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: download-and-split
+        run: node dl_env.mjs
+      - name: publish-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view assets-v1 >/dev/null 2>&1 || gh release create assets-v1 --title "uma assets - 3D env (packed)" --notes "Official 3D env bundles; stored in Release only."
+          for f in /tmp/dist/env-part*.tar; do
+            gh release upload assets-v1 "$f" --clobber
+          done
+          gh release upload assets-v1 /tmp/dist/missing.txt --clobber || true
+      - name: summary
+        run: |
+          ls -lh /tmp/dist | tail -n +2 | head -n 40
+          wc -l /tmp/dist/missing.txt || true
