@@ -2,14 +2,16 @@
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 const BASE = "https://prd-storage-game-umamusume.akamaized.net/dl/resources/iOS/assetbundles";
-const MANIFEST = new URL("./env-manifest.json", import.meta.url).pathname;
+const MANIFEST = new URL("./env-manifest-slim.json", import.meta.url).pathname;
 const WORK = "/tmp/envb";
 const DIST = "/tmp/dist";
 const PART_BYTES = 90 * 1024 * 1024;
 const CONC = Number(process.env.CONC || 4);
 fs.mkdirSync(WORK, { recursive: true });
 fs.mkdirSync(DIST, { recursive: true });
-const rows = JSON.parse(fs.readFileSync(MANIFEST, "utf8"));
+const raw = JSON.parse(fs.readFileSync(MANIFEST, "utf8"));
+// 精简清单格式：[hash, size]；旧格式为 [{h,l}]
+const rows = Array.isArray(raw[0]) ? raw.map(([h, l]) => ({ h, l })) : raw;
 console.log("清单", rows.length, "个，", (rows.reduce((a, o) => a + (o.l || 0), 0) / 1048576).toFixed(0) + "MB");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let idx = 0, ok = 0, fail = 0, bytes = 0;
