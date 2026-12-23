@@ -24,7 +24,7 @@ jobs:
           for f in /tmp/dist/env-part*.tar; do
             gh release upload assets-v1 "$f" --clobber
           done
-          if [ -f /tmp/dist/missing.txt ]; then gh release upload assets-v1 /tmp/dist/missing.txt --clobber; else echo "::warning::missing.txt 不存在，未上传（非门禁信息位）"; fi
+          if [ -s /tmp/dist/missing.txt ]; then gh release upload assets-v1 /tmp/dist/missing.txt --clobber; else echo "::warning::missing.txt 不存在或为空（无缺失/非门禁信息位），未上传"; fi
       - name: summary
         run: |
           ls -lh /tmp/dist | tail -n +2 | head -n 40
